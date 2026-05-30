@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>そらの精</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700&display=swap');
+:root{
+  --bg0:#0e1430; --bg1:#1a2350; --ink:#eaf0ff; --ink-soft:#9aa6d4; --ink-faint:#6b76a8;
+  --gold:#f5d98a; --gold-deep:#d9b15f; --spirit:#bfe3ff; --good:#8fe3c0; --warm:#f3b06a;
+  --panel:rgba(255,255,255,.055); --panel-line:rgba(255,255,255,.12); --line:rgba(255,255,255,.10);
+  --bodyA:#cfe6ff; --bodyB:#9cc4ff; --cheek:#ffb3c8;
+  --tabH:72px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{font-family:'Zen Maru Gothic',sans-serif;color:var(--ink);overflow-x:hidden;
+  background:radial-gradient(ellipse at 50% -10%,#2a356e 0%,var(--bg1) 38%,var(--bg0) 100%) fixed;
+  min-height:100vh;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom);}
+body.t-forest{background:radial-gradient(ellipse at 50% 0%,#1d3a2e 0%,#15291f 45%,#0a1612 100%) fixed;}
+body.t-rain{background:radial-gradient(ellipse at 50% 0%,#233149 0%,#182434 45%,#0b121c 100%) fixed;}
+body.t-night{background:radial-gradient(ellipse at 50% 0%,#25305f 0%,var(--bg1) 40%,var(--bg0) 100%) fixed;}
+.stars,.stars2{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.stars{background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#cfe0ff,transparent),radial-gradient(1px 1px at 40% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff,transparent),radial-gradient(1px 1px at 60% 85%,#dfe9ff,transparent),radial-gradient(1px 1px at 15% 80%,#fff,transparent),radial-gradient(1px 1px at 90% 35%,#fff,transparent);opacity:.7;animation:tw 5s ease-in-out infinite;}
+.stars2{background-image:radial-gradient(1px 1px at 30% 50%,#fff,transparent),radial-gradient(1px 1px at 80% 80%,#fff,transparent),radial-gradient(1px 1px at 50% 15%,#fff,transparent);opacity:.4;animation:tw 7s ease-in-out infinite reverse;}
+@keyframes tw{0%,100%{opacity:.3}50%{opacity:.8}}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 16px calc(var(--tabH) + 24px);}
+header{text-align:center;padding:24px 0 6px;}
+header h1{font-family:'Shippori Mincho',serif;font-weight:700;font-size:23px;margin:0;letter-spacing:5px;}
+header .date{font-size:14px;color:var(--ink-soft);margin-top:4px;letter-spacing:1px;}
+
+/* generic block */
+section.block{background:var(--panel);border:1px solid var(--panel-line);border-radius:22px;padding:18px;margin-top:14px;backdrop-filter:blur(8px);}
+.block h2{font-size:17px;font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:8px;letter-spacing:1px;}
+.hint{font-size:13px;color:var(--ink-faint);margin:0 0 14px;line-height:1.6;}
+
+/* spirit stage */
+.stage{position:relative;text-align:center;padding:24px 16px 22px;margin-top:14px;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,rgba(169,197,255,.18),transparent 65%),linear-gradient(180deg,rgba(42,53,110,.5),rgba(14,20,48,.2));border:1px solid var(--panel-line);}
+.moon{position:absolute;top:18px;right:24px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#e7ecff 60%,#c8d2ff);box-shadow:0 0 28px rgba(200,210,255,.5);}
+.season-tag{font-size:13px;color:var(--gold);letter-spacing:2px;font-family:'Shippori Mincho',serif;}
+.spirit-scene{position:relative;height:170px;margin:6px auto 0;width:170px;}
+.halo{position:absolute;left:50%;top:52%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(191,227,255,.45),transparent 70%);filter:blur(8px);animation:breathe 4s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(.9);opacity:.4}50%{transform:translate(-50%,-50%) scale(1.12);opacity:.8}}
+.puka{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);animation:float 5s ease-in-out infinite;}
+@keyframes float{0%,100%{margin-top:0}50%{margin-top:-12px}}
+.puka.react{animation:react 1s ease;}
+@keyframes react{0%{transform:translate(-50%,-50%) scale(1)}25%{transform:translate(-50%,-50%) scale(1.15) rotate(-4deg)}55%{transform:translate(-50%,-50%) scale(.92) rotate(4deg)}100%{transform:translate(-50%,-50%) scale(1)}}
+.body{position:relative;width:120px;height:120px;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 38% 30%,#fff,var(--bodyA) 45%,var(--bodyB));box-shadow:0 0 26px rgba(191,227,255,.55),inset 0 -10px 20px rgba(120,160,230,.35);transition:transform .6s ease;}
+.tail{position:absolute;bottom:-6px;left:50%;width:60px;height:26px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,var(--bodyB),transparent 72%);opacity:.7;border-radius:50%;}
+.eye{position:absolute;top:46px;width:15px;height:18px;background:#2a3360;border-radius:50%;animation:blink 4.5s infinite;}
+.eye.l{left:34px;} .eye.r{right:34px;}
+.eye::after{content:'';position:absolute;top:3px;left:3px;width:5px;height:5px;background:#fff;border-radius:50%;}
+.eye.closed{height:3px;top:54px;border-radius:3px;}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.cheek{position:absolute;top:62px;width:14px;height:9px;background:var(--cheek);border-radius:50%;opacity:.75;filter:blur(.5px);}
+.cheek.l{left:24px;} .cheek.r{right:24px;}
+.mouth{position:absolute;top:64px;left:50%;transform:translateX(-50%);width:16px;height:9px;border-bottom:3px solid #2a3360;border-radius:0 0 12px 12px;transition:all .4s ease;}
+.acc{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));}
+.arm{position:absolute;top:70px;width:20px;height:10px;background:var(--bodyB);border-radius:50%;}
+.arm.l{left:-6px;transform:rotate(20deg);animation:wave 5s ease-in-out infinite;}
+.arm.r{right:-6px;transform:rotate(-20deg);}
+@keyframes wave{0%,100%{transform:rotate(20deg)}50%{transform:rotate(40deg)}}
+.stage-name{font-family:'Shippori Mincho',serif;font-size:19px;font-weight:700;margin-top:4px;letter-spacing:2px;}
+.spirit-msg{font-size:14px;color:var(--ink-soft);min-height:22px;margin-top:4px;letter-spacing:1px;}
+.level-row{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.level-badge{font-size:13px;color:var(--gold);border:1px solid rgba(245,217,138,.4);border-radius:12px;padding:5px 11px;white-space:nowrap;letter-spacing:1px;}
+.bar{flex:1;height:10px;background:rgba(255,255,255,.08);border-radius:10px;overflow:hidden;}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--spirit),var(--glow,#a9c5ff));box-shadow:0 0 10px var(--spirit);transition:width 1s cubic-bezier(.2,.8,.2,1);}
+.level-count{font-size:12px;color:var(--ink-faint);white-space:nowrap;}
+
+/* sessions */
+.session-label{font-size:15px;font-weight:700;margin:2px 0 8px;display:flex;align-items:center;gap:6px;letter-spacing:1px;}
+.session-done{font-size:13px;color:var(--good);font-weight:700;}
+.nums{display:flex;gap:12px;}
+.num-field{flex:1;text-align:center;}
+.num-field label{display:block;font-size:13px;color:var(--ink-faint);margin-bottom:4px;}
+.stepper .val{font-size:36px;font-weight:900;line-height:1;font-family:'Shippori Mincho',serif;}
+.stepper .unit{font-size:12px;color:var(--ink-faint);}
+.pm{display:flex;gap:8px;margin-top:10px;}
+.pm button{flex:1;border:1px solid var(--panel-line);border-radius:13px;font-size:24px;font-weight:700;padding:7px 0;cursor:pointer;font-family:inherit;background:rgba(255,255,255,.06);color:var(--spirit);}
+.pm button:active{transform:translateY(2px);background:rgba(255,255,255,.12);}
+.save-btn{width:100%;border:none;border-radius:18px;padding:15px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:14px;letter-spacing:2px;background:linear-gradient(180deg,rgba(245,217,138,.95),var(--gold-deep));color:#241b06;box-shadow:0 0 22px rgba(245,217,138,.3);}
+.save-btn:active{transform:translateY(2px);}
+.save-btn.saved{background:rgba(143,227,192,.18);color:var(--good);border:1px solid rgba(143,227,192,.4);box-shadow:none;}
+.measure-link{display:block;margin:8px auto 0;background:none;border:none;color:var(--spirit);font-size:13px;font-family:inherit;text-decoration:underline;cursor:pointer;letter-spacing:1px;}
+
+/* medication */
+.dose-count{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;}
+.dose-count .cc{font-family:'Shippori Mincho',serif;font-size:30px;font-weight:700;color:var(--good);}
+.dose-count .cl{font-size:13px;color:var(--ink-faint);}
+.med-toggle{width:100%;border:1px solid var(--panel-line);border-radius:18px;padding:16px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.06);color:var(--ink-soft);letter-spacing:1px;}
+.med-toggle:active{transform:translateY(2px);}
+.med-toggle.full{background:rgba(143,227,192,.16);color:var(--good);border-color:rgba(143,227,192,.45);}
+.med-log{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+.med-log .row{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--good);background:rgba(143,227,192,.08);border-radius:10px;padding:6px 12px;}
+.med-log .row button{background:none;border:none;color:var(--ink-faint);font-size:16px;cursor:pointer;font-family:inherit;}
+.goal-row{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--ink-faint);}
+.goal-row .gbtn{border:1px solid var(--panel-line);background:rgba(255,255,255,.06);color:var(--spirit);border-radius:10px;width:34px;height:34px;font-size:20px;font-weight:700;cursor:pointer;font-family:inherit;}
+.goal-row .gval{font-size:18px;font-weight:700;color:var(--ink);min-width:60px;text-align:center;}
+.rem-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.rem-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px 12px;}
+.rem-item input{font-family:inherit;font-size:17px;padding:5px 8px;border:1px solid var(--panel-line);border-radius:9px;background:rgba(255,255,255,.06);color:var(--ink);flex:1;}
+.rem-item .del{background:none;border:none;color:var(--ink-faint);font-size:20px;cursor:pointer;}
+.add-rem{width:100%;margin-top:10px;border:1px dashed var(--panel-line);background:rgba(255,255,255,.04);color:var(--spirit);border-radius:12px;padding:11px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;}
+
+/* stamps */
+.stamps{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px;}
+.stamp-day{position:relative;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid var(--line);color:var(--ink-faint);background:rgba(255,255,255,.05);}
+.stamp-day .cnt{position:absolute;bottom:1px;right:4px;font-size:10px;font-weight:700;color:var(--ink);}
+.sd1{background:rgba(245,217,138,.14);border-color:rgba(245,217,138,.45);color:var(--gold);}
+.sd2{background:rgba(255,176,120,.16);border-color:rgba(255,176,120,.55);color:#ffc89a;}
+.sd3{background:rgba(191,227,255,.18);border-color:rgba(191,227,255,.65);color:var(--spirit);box-shadow:0 0 12px rgba(191,227,255,.35);}
+.stamp-day.lit{animation:lightup .5s ease;}
+@keyframes lightup{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+.legend{display:flex;justify-content:center;gap:14px;margin-top:12px;font-size:12px;color:var(--ink-faint);flex-wrap:wrap;}
+.legend span{display:flex;align-items:center;gap:5px;}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid;}
+.streak{text-align:center;font-size:14px;color:var(--good);margin-top:12px;letter-spacing:1px;}
+
+/* chart */
+.range-tabs{display:flex;gap:8px;margin-bottom:12px;}
+.range-tabs button{flex:1;border:1px solid var(--panel-line);background:rgba(255,255,255,.05);border-radius:13px;padding:8px 0;font-size:14px;font-weight:700;font-family:inherit;color:var(--ink-soft);cursor:pointer;}
+.range-tabs button.active{background:rgba(191,227,255,.16);color:var(--spirit);border-color:rgba(191,227,255,.5);}
+.avg-row{display:flex;gap:10px;margin-bottom:12px;}
+.avg-box{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;}
+.avg-box .lab{font-size:12px;color:var(--ink-faint);}
+.avg-box .big{font-size:24px;font-weight:900;color:var(--spirit);font-family:'Shippori Mincho',serif;}
+.avg-box .big small{font-size:11px;color:var(--ink-faint);}
+canvas{width:100%;height:220px;display:block;}
+.empty{text-align:center;color:var(--ink-faint);padding:30px 0;line-height:1.7;}
+
+/* zukan */
+.zukan{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.z-cell{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:14px 6px;text-align:center;}
+.z-cell.got{border-color:rgba(245,217,138,.5);background:rgba(245,217,138,.08);}
+.z-emoji{font-size:38px;line-height:1.2;filter:drop-shadow(0 0 8px rgba(191,227,255,.4));}
+.z-emoji.locked{filter:grayscale(1);opacity:.3;}
+.z-name{font-size:12px;font-weight:700;margin-top:6px;font-family:'Shippori Mincho',serif;}
+.z-month{font-size:11px;color:var(--ink-faint);margin-top:2px;}
+
+/* sokutei (breathing) */
+.bre-scene{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 0;}
+.ring-wrap{position:relative;width:260px;height:260px;display:flex;align-items:center;justify-content:center;}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(191,227,255,.25);}
+.glow{position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(191,227,255,.5),transparent 70%);filter:blur(10px);transition:transform 4s ease-in-out,opacity 4s ease-in-out;}
+.phase{font-family:'Shippori Mincho',serif;font-size:26px;letter-spacing:6px;margin-top:6px;min-height:34px;text-align:center;}
+.count{font-size:40px;font-weight:700;color:var(--spirit);font-family:'Shippori Mincho',serif;min-height:48px;text-align:center;}
+.sub{font-size:13px;color:var(--ink-faint);letter-spacing:1px;text-align:center;}
+.start-btn{width:100%;border:none;border-radius:18px;padding:16px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:3px;background:linear-gradient(180deg,rgba(245,217,138,.95),var(--gold-deep));color:#241b06;box-shadow:0 0 22px rgba(245,217,138,.3);margin-top:8px;}
+.start-btn:active{transform:translateY(2px);}
+.start-btn.stop{background:rgba(255,255,255,.08);color:var(--ink-soft);box-shadow:none;border:1px solid var(--panel-line);}
+.tracks{display:flex;flex-direction:column;gap:10px;}
+.track{display:flex;align-items:center;gap:12px;border:1px solid var(--panel-line);border-radius:14px;padding:12px 14px;cursor:pointer;background:rgba(255,255,255,.04);transition:.2s;}
+.track.active{border-color:rgba(191,227,255,.6);background:rgba(191,227,255,.1);}
+.track.locked{opacity:.7;}
+.track .ic{font-size:24px;width:30px;text-align:center;}
+.track .nm{flex:1;}
+.track .nm b{font-size:15px;font-weight:700;display:block;}
+.track .nm small{font-size:11px;color:var(--ink-faint);}
+.track .badge{font-size:11px;padding:4px 9px;border-radius:10px;white-space:nowrap;}
+.badge.free{background:rgba(143,227,192,.16);color:var(--good);}
+.badge.lock{background:rgba(245,217,138,.16);color:var(--gold);border:1px solid rgba(245,217,138,.35);}
+.track .eq{display:flex;gap:2px;align-items:flex-end;height:18px;}
+.track .eq i{width:3px;background:var(--spirit);border-radius:2px;height:6px;}
+.track.playing .eq i{animation:eq .8s ease-in-out infinite;}
+.track.playing .eq i:nth-child(2){animation-delay:.2s} .track.playing .eq i:nth-child(3){animation-delay:.4s} .track.playing .eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:5px}50%{height:17px}}
+.vol{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--ink-faint);}
+.vol input{flex:1;accent-color:var(--spirit);}
+
+/* more menu */
+.more-list{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.more-item{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:14px 16px;cursor:pointer;font-family:inherit;color:var(--ink);text-align:left;width:100%;font-size:15px;}
+.more-item:active{transform:translateY(1px);background:rgba(255,255,255,.08);}
+.more-item .mi-ic{font-size:24px;width:32px;text-align:center;}
+.more-item .mi-tx{flex:1;}
+.more-item .mi-tx b{font-weight:700;display:block;}
+.more-item .mi-tx small{font-size:11px;color:var(--ink-faint);display:block;margin-top:2px;}
+.more-item .mi-go{color:var(--ink-faint);font-size:18px;}
+
+/* sub page (full overlay) */
+.subpage{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% -10%,#2a356e 0%,var(--bg1) 38%,var(--bg0) 100%);transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:18px 16px 40px;}
+.subpage.open{transform:translateX(0);}
+.sub-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sub-back{border:1px solid var(--panel-line);background:var(--panel);color:var(--ink-soft);border-radius:12px;padding:8px 12px;font-size:14px;font-family:inherit;cursor:pointer;}
+.sub-top h1{font-family:'Shippori Mincho',serif;font-size:18px;letter-spacing:3px;margin:0;flex:1;text-align:center;padding-right:54px;}
+
+/* family watch */
+.person{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--panel-line);border-radius:22px;padding:16px;margin-top:6px;}
+.avatar{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff,#cfe6ff 45%,#9cc4ff);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 16px rgba(191,227,255,.4);overflow:hidden;}
+.avatar img{width:100%;height:100%;object-fit:cover;}
+.person .info{flex:1;}
+.person .nm{font-size:17px;font-weight:700;}
+.person .rel{font-size:12px;color:var(--ink-faint);margin-top:2px;}
+.hero{background:linear-gradient(180deg,rgba(143,227,192,.12),rgba(255,255,255,.04));border:1px solid var(--panel-line);border-radius:22px;padding:20px;margin-top:14px;text-align:center;}
+.hero .big{font-family:'Shippori Mincho',serif;font-size:20px;letter-spacing:1px;color:var(--good);}
+.hero .sub2{font-size:13px;color:var(--ink-soft);margin-top:6px;line-height:1.6;}
+.hero .when{font-size:11px;color:var(--ink-faint);margin-top:8px;}
+.stats3{display:flex;gap:12px;margin-top:14px;}
+.stat{flex:1;background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;padding:14px 10px;text-align:center;}
+.stat .lab{font-size:12px;color:var(--ink-faint);}
+.stat .v{font-family:'Shippori Mincho',serif;font-size:22px;font-weight:700;margin-top:4px;}
+.stat .v small{font-size:11px;color:var(--ink-faint);}
+.notify-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.notify-row:last-child{border-bottom:none;}
+.notify-row .desc{flex:1;}
+.notify-row .desc small{display:block;font-size:11px;color:var(--ink-faint);margin-top:2px;}
+.sw{width:46px;height:26px;border-radius:14px;background:rgba(255,255,255,.12);position:relative;cursor:pointer;transition:.2s;flex:0 0 auto;}
+.sw.on{background:var(--good);}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;}
+.sw.on::after{left:23px;}
+.msg-btn{width:100%;border:none;border-radius:16px;padding:14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:14px;background:linear-gradient(180deg,rgba(245,217,138,.95),var(--gold-deep));color:#241b06;}
+.priv{font-size:11px;color:var(--ink-faint);text-align:center;margin-top:16px;line-height:1.7;}
+
+/* profile */
+.ava-wrap{text-align:center;}
+.ava-big{width:104px;height:104px;border-radius:50%;margin:0 auto;position:relative;overflow:hidden;background:radial-gradient(circle at 38% 30%,#fff,#cfe6ff 45%,#9cc4ff);display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:0 0 22px rgba(191,227,255,.45);cursor:pointer;border:2px solid var(--panel-line);}
+.ava-big img{width:100%;height:100%;object-fit:cover;}
+.ava-big .cam{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.45);font-size:13px;padding:5px 0;color:#fff;}
+.field{margin-top:18px;}
+.field label{font-size:13px;color:var(--ink-soft);display:block;margin-bottom:6px;letter-spacing:1px;}
+.field input[type=text]{width:100%;font-family:inherit;font-size:18px;padding:12px 14px;border:1px solid var(--panel-line);border-radius:14px;background:rgba(255,255,255,.06);color:var(--ink);}
+.hidden{display:none !important;}
+
+/* premium / store */
+.plans{display:flex;gap:12px;margin-top:8px;}
+.plan{flex:1;background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;padding:18px 14px;text-align:center;position:relative;cursor:pointer;transition:.2s;}
+.plan.best{border-color:rgba(245,217,138,.6);background:rgba(245,217,138,.08);}
+.plan .rib{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--gold);color:#241b06;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px;white-space:nowrap;}
+.plan .pl{font-size:14px;font-weight:700;}
+.plan .amt{font-family:'Shippori Mincho',serif;font-size:24px;font-weight:700;margin-top:6px;}
+.plan .amt small{font-size:12px;color:var(--ink-faint);}
+.plan .save{font-size:11px;color:var(--good);margin-top:4px;}
+.feat-list{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;padding:6px 16px;margin-top:14px;}
+.fl{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.fl:last-child{border-bottom:none;}
+.fl .ic{font-size:20px;width:26px;text-align:center;}
+.cta{width:100%;border:none;border-radius:18px;padding:16px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:14px;letter-spacing:2px;background:linear-gradient(180deg,rgba(245,217,138,.95),var(--gold-deep));color:#241b06;box-shadow:0 0 24px rgba(245,217,138,.35);}
+
+/* ketsuatsukei */
+.pr-bar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:11px;color:var(--ink-faint);line-height:1.5;}
+.pr-bar .tag{background:rgba(245,217,138,.16);color:var(--gold);border-radius:6px;padding:2px 7px;font-weight:700;flex:0 0 auto;}
+.points{background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;padding:6px 16px;margin-top:14px;}
+.pt{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);}
+.pt:last-child{border-bottom:none;}
+.pt .n{font-size:20px;flex:0 0 auto;width:28px;text-align:center;}
+.pt .tx b{font-size:14px;font-weight:700;display:block;}
+.pt .tx small{font-size:12px;color:var(--ink-soft);line-height:1.6;display:block;margin-top:3px;}
+.prod{display:flex;gap:14px;background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;padding:14px;margin-top:10px;}
+.prod .ph{width:64px;height:64px;border-radius:14px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:32px;flex:0 0 auto;}
+.prod .nm{font-size:14px;font-weight:700;}
+.prod .price{font-family:'Shippori Mincho',serif;font-size:16px;font-weight:700;margin-top:4px;}
+.prod .price small{font-size:10px;color:var(--ink-faint);font-weight:400;}
+.prod .btn{margin-top:6px;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,#ff9a3c,#e07a1c);color:#fff;}
+
+/* tabbar */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:464px;background:rgba(20,26,56,.85);backdrop-filter:blur(14px);border:1px solid var(--panel-line);border-radius:24px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.4);}
+.tabbar button{border:none;background:transparent;color:var(--ink-faint);font-family:inherit;font-size:10px;letter-spacing:.5px;padding:8px 2px 6px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.tabbar button.active{color:var(--ink);background:rgba(255,255,255,.06);}
+.tabbar button .ic{font-size:20px;line-height:1;}
+
+/* toast / celebration */
+.toast{position:fixed;left:50%;bottom:calc(var(--tabH) + 40px);transform:translateX(-50%) translateY(140px);background:rgba(20,26,56,.95);color:var(--ink);padding:13px 22px;border-radius:16px;font-size:15px;font-weight:700;border:1px solid var(--panel-line);box-shadow:0 8px 30px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:90;text-align:center;max-width:88%;letter-spacing:1px;line-height:1.5;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.cele{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:80;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(circle at 50% 45%,rgba(191,227,255,.12),transparent 60%);}
+.cele.show{opacity:1;}
+.cele .burst{font-size:96px;animation:burst 1s ease;filter:drop-shadow(0 0 24px rgba(191,227,255,.8));}
+@keyframes burst{0%{transform:scale(0) rotate(-30deg);opacity:0}45%{transform:scale(1.25) rotate(6deg);opacity:1}100%{transform:scale(1);opacity:1}}
+.cele .word{position:absolute;bottom:33%;font-family:'Shippori Mincho',serif;font-size:24px;font-weight:700;color:var(--gold);letter-spacing:3px;text-shadow:0 0 18px rgba(245,217,138,.6);}
+.spark{position:absolute;font-size:22px;animation:rise 1.3s ease forwards;opacity:0;}
+@keyframes rise{0%{transform:translateY(20px) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-120px) scale(1.1);opacity:0}}
+
+/* measurement result modal */
+.result{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;background:rgba(8,12,30,.85);opacity:0;pointer-events:none;transition:opacity .4s;backdrop-filter:blur(4px);}
+.result.show{opacity:1;pointer-events:auto;}
+.result .card{background:linear-gradient(180deg,rgba(42,53,110,.7),rgba(14,20,48,.6));border:1px solid var(--panel-line);border-radius:24px;padding:24px;text-align:center;max-width:320px;width:88%;}
+.result h3{font-family:'Shippori Mincho',serif;font-size:18px;letter-spacing:2px;margin:0 0 12px;}
+.result .seg{display:flex;gap:8px;background:rgba(255,255,255,.05);border-radius:12px;padding:4px;margin-bottom:14px;}
+.result .seg button{flex:1;border:none;background:none;color:var(--ink-soft);border-radius:9px;padding:8px 0;font-size:13px;font-family:inherit;cursor:pointer;font-weight:700;}
+.result .seg button.on{background:rgba(245,217,138,.2);color:var(--gold);}
+.result .row{display:flex;gap:12px;margin-bottom:14px;}
+.result .ib{flex:1;}
+.result .ib label{font-size:12px;color:var(--ink-faint);}
+.result .ib .v{font-size:32px;font-weight:700;font-family:'Shippori Mincho',serif;}
+.result .ib .pmr{display:flex;gap:6px;margin-top:6px;}
+.result .ib .pmr button{flex:1;border:1px solid var(--panel-line);background:rgba(255,255,255,.06);color:var(--spirit);border-radius:10px;font-size:20px;padding:5px 0;cursor:pointer;font-family:inherit;}
+.result .done{width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,rgba(245,217,138,.95),var(--gold-deep));color:#241b06;}
+.result .cancel{width:100%;margin-top:8px;background:none;border:none;color:var(--ink-faint);font-family:inherit;font-size:13px;cursor:pointer;text-decoration:underline;}
+
+.reset{display:block;margin:18px auto 0;background:none;border:none;color:var(--ink-faint);font-size:11px;text-decoration:underline;font-family:inherit;cursor:pointer;}
+.shop-hint{margin-top:12px;text-align:center;font-size:12px;color:var(--ink-faint);}
+.shop-hint a{color:var(--gold);text-decoration:underline;cursor:pointer;}
+</style>
+</head>
+<body class="t-night">
+<div class="stars"></div><div class="stars2"></div>
+<div class="app">
+  <header><h1>そらの精</h1><div class="date" id="today">―</div></header>
+
+  <!-- ===================== きょう ===================== -->
+  <div id="viewHome">
+    <div class="stage">
+      <div class="moon"></div>
+      <div class="season-tag" id="seasonTag">― の精霊</div>
+      <div class="spirit-scene">
+        <div class="halo"></div>
+        <div class="puka" id="puka">
+          <div class="body">
+            <div class="acc" id="acc">🌸</div>
+            <div class="arm l"></div><div class="arm r"></div>
+            <div class="eye l" id="eyeL"></div><div class="eye r" id="eyeR"></div>
+            <div class="cheek l"></div><div class="cheek r"></div>
+            <div class="mouth" id="mouth"></div>
+            <div class="tail"></div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-name" id="stageName">そらの精</div>
+      <div class="spirit-msg" id="spiritMsg">そっと、息をととのえて。</div>
+      <div class="level-row">
+        <div class="level-badge" id="lvBadge">そだち 1</div>
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="level-count" id="lvCount">0/3</div>
+      </div>
+    </div>
+
+    <section class="block">
+      <div class="session-label">🌅 朝の血圧 <span class="session-done hidden" id="amDone"></span></div>
+      <p class="hint">起きてお手洗いのあと、椅子に座り、一〜二分ととのえてから。</p>
+      <div class="nums">
+        <div class="num-field"><label>上</label><div class="stepper"><div class="val" id="amSysVal">125</div><div class="unit">mmHg</div><div class="pm"><button onclick="step('am','sys',-1)">−</button><button onclick="step('am','sys',1)">＋</button></div></div></div>
+        <div class="num-field"><label>下</label><div class="stepper"><div class="val" id="amDiaVal">78</div><div class="unit">mmHg</div><div class="pm"><button onclick="step('am','dia',-1)">−</button><button onclick="step('am','dia',1)">＋</button></div></div></div>
+      </div>
+      <button class="save-btn" id="amSave" onclick="saveBP('am')">朝を記録する</button>
+      <button class="measure-link" onclick="goSokutei()">▶ 呼吸ガイドつきで測る</button>
+    </section>
+    <section class="block">
+      <div class="session-label">🌙 夜の血圧 <span class="session-done hidden" id="pmDone"></span></div>
+      <p class="hint">おやすみ前、ゆっくりと息をしながら。</p>
+      <div class="nums">
+        <div class="num-field"><label>上</label><div class="stepper"><div class="val" id="pmSysVal">122</div><div class="unit">mmHg</div><div class="pm"><button onclick="step('pm','sys',-1)">−</button><button onclick="step('pm','sys',1)">＋</button></div></div></div>
+        <div class="num-field"><label>下</label><div class="stepper"><div class="val" id="pmDiaVal">76</div><div class="unit">mmHg</div><div class="pm"><button onclick="step('pm','dia',-1)">−</button><button onclick="step('pm','dia',1)">＋</button></div></div></div>
+      </div>
+      <button class="save-btn" id="pmSave" onclick="saveBP('pm')">夜を記録する</button>
+    </section>
+    <section class="block">
+      <h2>💊 おくすり</h2>
+      <p class="hint">飲んだら、ボタンにふれてください。飲んだ時刻が残ります。</p>
+      <div class="dose-count"><span class="cc" id="doseCount">0 / 1</span><span class="cl">回</span></div>
+      <button class="med-toggle" id="medBtn" onclick="takeMed()">おくすりを飲んだ</button>
+      <div class="med-log" id="medLog"></div>
+      <div class="goal-row">1日の目標回数：
+        <button class="gbtn" onclick="changeGoal(-1)">−</button>
+        <span class="gval" id="goalVal">1回</span>
+        <button class="gbtn" onclick="changeGoal(1)">＋</button>
+      </div>
+    </section>
+    <section class="block">
+      <h2>⏰ おくすりのお知らせ</h2>
+      <p class="hint">飲む時刻を「＋」で追加できます。1日3回でも大丈夫。</p>
+      <div class="rem-list" id="remList"></div>
+      <button class="add-rem" onclick="addRemind()">＋ 時刻を追加</button>
+    </section>
+    <section class="block">
+      <h2>🌙 今月のともしび</h2>
+      <p class="hint">おくすりを飲むほど、その日の灯りが明るくなります。目標までそろうと精霊が輝きます。</p>
+      <div class="stamps" id="stamps"></div>
+      <div class="legend" id="stampLegend"></div>
+      <div class="streak" id="streak">れんぞく 0日</div>
+    </section>
+    <button class="reset" onclick="resetAll()">（試作用）データをリセット</button>
+  </div>
+
+  <!-- ===================== そくてい ===================== -->
+  <div id="viewSokutei" class="hidden">
+    <div class="bre-scene">
+      <div class="ring-wrap">
+        <div class="ring" style="transform:scale(1)"></div>
+        <div class="ring" style="transform:scale(.78)"></div>
+        <div class="glow" id="glow"></div>
+        <div class="puka" id="puka2">
+          <div class="body">
+            <div class="eye l" id="bEyeL"></div><div class="eye r" id="bEyeR"></div>
+            <div class="cheek l"></div><div class="cheek r"></div>
+            <div class="mouth"></div>
+          </div>
+        </div>
+      </div>
+      <div class="phase" id="phase">ふか呼吸して<br>はかりましょう</div>
+      <div class="count" id="bCount"></div>
+      <div class="sub" id="bSub">スタートを押すと、呼吸ガイドと音楽がはじまります</div>
+    </div>
+    <button class="start-btn" id="startBtn" onclick="toggleSession()">▶ 測定をはじめる</button>
+    <section class="block">
+      <h2>🎵 ヒーリング BGM</h2>
+      <p class="hint">測定中に流れる音。タップで選べます。</p>
+      <div class="tracks" id="tracks"></div>
+      <div class="vol">🔈 <input type="range" id="vol" min="0" max="100" value="55" oninput="setVol(this.value)"> 🔊</div>
+    </section>
+  </div>
+
+  <!-- ===================== うつろい ===================== -->
+  <div id="viewChart" class="hidden">
+    <section class="block">
+      <h2>📈 血圧のうつろい</h2>
+      <div class="range-tabs">
+        <button id="r7" class="active" onclick="setRange(7)">1週間</button>
+        <button id="r30" onclick="setRange(30)">1ヶ月</button>
+        <button id="r180" onclick="setRange(180)">半年</button>
+      </div>
+      <div class="avg-row">
+        <div class="avg-box"><div class="lab">へいきん 上</div><div class="big" id="avgSys">―</div></div>
+        <div class="avg-box"><div class="lab">へいきん 下</div><div class="big" id="avgDia">―</div></div>
+      </div>
+      <canvas id="chart" width="440" height="220"></canvas>
+      <div class="legend"><span><i class="dot" style="background:#e08a8a;border-color:#e08a8a"></i>上</span><span><i class="dot" style="background:#bfe3ff;border-color:#bfe3ff"></i>下</span></div>
+      <div class="empty hidden" id="chartEmpty">まだ記録がありません。<br>血圧を記すと、うつろいが描かれます。</div>
+    </section>
+  </div>
+
+  <!-- ===================== 図鑑 ===================== -->
+  <div id="viewZukan" class="hidden">
+    <section class="block">
+      <h2>📖 精霊図鑑</h2>
+      <p class="hint">月ごとに、ちがう精霊が訪れます。記録を重ね、出会いを集めましょう。</p>
+      <div class="zukan" id="zukanGrid"></div>
+    </section>
+  </div>
+
+  <!-- ===================== もっと ===================== -->
+  <div id="viewMotto" class="hidden">
+    <section class="block">
+      <h2>⚙️ メニュー</h2>
+      <p class="hint">プロフィールやアプリの設定はここから。</p>
+      <div class="more-list">
+        <button class="more-item" onclick="openSub('profile')"><span class="mi-ic">👤</span><span class="mi-tx"><b>プロフィール</b><small>なまえと写真</small></span><span class="mi-go">›</span></button>
+        <button class="more-item" onclick="openSub('ketsu')"><span class="mi-ic">🩺</span><span class="mi-tx"><b>血圧計のえらび方</b><small>まだ持っていない方へのガイド</small></span><span class="mi-go">›</span></button>
+        <button class="more-item" onclick="openSub('about')"><span class="mi-ic">ℹ️</span><span class="mi-tx"><b>このアプリについて</b><small>バージョン・かかりつけ医へのおすすめ</small></span><span class="mi-go">›</span></button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===================== sub pages ===================== -->
+<div class="subpage" id="subProfile">
+  <div class="sub-top"><button class="sub-back" onclick="closeSub('profile')">‹ もどる</button><h1>プロフィール</h1></div>
+  <section class="block">
+    <h2>👤 あなたのプロフィール</h2>
+    <div class="ava-wrap">
+      <div class="ava-big" id="avaBig" onclick="document.getElementById('avFile').click()">
+        <span id="avaEmoji">👵</span><div class="cam">📷 写真をえらぶ</div>
+      </div>
+      <input type="file" id="avFile" accept="image/*" class="hidden" onchange="pickAvatar(event)">
+    </div>
+    <div class="field">
+      <label>なまえ（ニックネーム）</label>
+      <input type="text" id="nameInput" value="" maxlength="20" placeholder="お名前を入力">
+    </div>
+    <button class="save-btn" onclick="saveProfile()">プロフィールを保存</button>
+  </section>
+</div>
+
+<div class="subpage" id="subKetsu">
+  <div class="sub-top"><button class="sub-back" onclick="closeSub('ketsu')">‹ もどる</button><h1>血圧計のえらび方</h1></div>
+  <section class="block">
+    <h2>🩺 まだ持っていない方へ</h2>
+    <p class="hint">毎日の記録には、家庭用の血圧計があると安心です。お店で選ぶときの目安として、3つのポイントだけご紹介します。</p>
+  </section>
+  <div class="points">
+    <div class="pt"><div class="n">①</div><div class="tx"><b>「上腕式」がおすすめ</b><small>腕に巻くタイプ。手首式より正確で、家庭での測定向き。</small></div></div>
+    <div class="pt"><div class="n">②</div><div class="tx"><b>表示が大きく、操作がかんたん</b><small>ボタンひとつで測れるもの。高齢の方にもやさしい設計を。</small></div></div>
+    <div class="pt"><div class="n">③</div><div class="tx"><b>カフ（腕帯）が巻きやすいもの</b><small>かたい腕帯より、やわらかく巻きやすいタイプが続けやすいです。</small></div></div>
+  </div>
+  <p class="priv">※ どの血圧計を使うかは、かかりつけ医に相談すると安心です。<br>※ お手持ちの血圧計があれば、その数値をこのアプリに手入力するだけで使えます。</p>
+</div>
+
+<div class="subpage" id="subAbout">
+  <div class="sub-top"><button class="sub-back" onclick="closeSub('about')">‹ もどる</button><h1>このアプリについて</h1></div>
+  <section class="block">
+    <h2>ℹ️ そらの精</h2>
+    <p class="hint" style="margin:0">血圧の記録と服薬管理を、精霊といっしょに、やさしく続けるためのアプリです。広告も課金もありません。</p>
+    <div class="feat-list" style="margin-top:14px">
+      <div class="fl"><div class="ic">🌿</div>記録・管理をサポートします（診断や治療をするものではありません）</div>
+      <div class="fl"><div class="ic">🩺</div>気になる数値が続くときは、かかりつけ医にご相談ください</div>
+      <div class="fl"><div class="ic">📦</div>このバージョンはMVP試作。データはこの端末の中だけに保存されます</div>
+      <div class="fl"><div class="ic">🔒</div>外部に送信したり、他人に共有されることはありません</div>
+    </div>
+  </section>
+  <section class="block">
+    <h2>🌱 これから追加予定</h2>
+    <p class="hint" style="margin:0">今後のアップデートで、次の機能を予定しています。</p>
+    <div class="feat-list" style="margin-top:14px">
+      <div class="fl"><div class="ic">☁️</div>クラウドの同期 ・ 別の端末でも内容を確認</div>
+      <div class="fl"><div class="ic">👨‍👩‍👧</div>離れた家族とのやさしい見守り</div>
+      <div class="fl"><div class="ic">📄</div>診察で見せられるPDF書き出し</div>
+      <div class="fl"><div class="ic">🎵</div>BGMや着せ替えなどの追加コンテンツ</div>
+    </div>
+  </section>
+</div>
+
+<!-- common floating UI -->
+<div class="toast" id="toast"></div>
+<div class="cele" id="cele"><div class="burst" id="celeBurst">✨</div><div class="word" id="celeWord">よくできました</div></div>
+<div class="result" id="result">
+  <div class="card">
+    <h3>おつかれさまでした</h3>
+    <div class="seg">
+      <button id="segAm" class="on" onclick="setRSession('am')">朝として記録</button>
+      <button id="segPm" onclick="setRSession('pm')">夜として記録</button>
+    </div>
+    <div class="row">
+      <div class="ib"><label>上</label><div class="v" id="rSys">125</div><div class="pmr"><button onclick="rStep('sys',-1)">−</button><button onclick="rStep('sys',1)">＋</button></div></div>
+      <div class="ib"><label>下</label><div class="v" id="rDia">78</div><div class="pmr"><button onclick="rStep('dia',-1)">−</button><button onclick="rStep('dia',1)">＋</button></div></div>
+    </div>
+    <button class="done" onclick="finishResult()">この数値を記録する</button>
+    <button class="cancel" onclick="document.getElementById('result').classList.remove('show')">キャンセル</button>
+  </div>
+</div>
+
+<!-- bottom tabbar -->
+<nav class="tabbar">
+  <button id="tabHome" class="active" onclick="switchTab('home')"><span class="ic">🏠</span>きょう</button>
+  <button id="tabSokutei" onclick="switchTab('sokutei')"><span class="ic">🌬️</span>そくてい</button>
+  <button id="tabChart" onclick="switchTab('chart')"><span class="ic">📈</span>うつろい</button>
+  <button id="tabZukan" onclick="switchTab('zukan')"><span class="ic">📖</span>図鑑</button>
+  <button id="tabMotto" onclick="switchTab('motto')"><span class="ic">⚙️</span>もっと</button>
+</nav>
+
+<script>
+/* ============================================================
+ * そらの精 MVP — 統合アプリ（シングルHTML）
+ * 端末内のlocalStorageに状態を保存します（サーバーなし）
+ * ============================================================ */
+
+/* ---------- 月ごとの精霊と成長 ---------- */
+const MONTHLY={
+  1:{acc:'❄️',name:'雪の精',z:'⛄'},2:{acc:'🧣',name:'霜の精',z:'🧣'},
+  3:{acc:'🌸',name:'桜の精',z:'🌸'},4:{acc:'🦋',name:'芽吹きの精',z:'🦋'},
+  5:{acc:'🍃',name:'若葉の精',z:'🍃'},6:{acc:'☂️',name:'雨の精',z:'☔'},
+  7:{acc:'🎐',name:'風鈴の精',z:'🎐'},8:{acc:'🌻',name:'夏の精',z:'🌊'},
+  9:{acc:'🌕',name:'月の精',z:'🌕'},10:{acc:'🍁',name:'紅葉の精',z:'🍁'},
+  11:{acc:'🌾',name:'実りの精',z:'🌾'},12:{acc:'⭐',name:'星の精',z:'⭐'}
+};
+const GROWTH=[
+  {at:0,suffix:'のあかちゃん',scale:.8,msg:'そっと、息をととのえて。'},
+  {at:3,suffix:'のこども',scale:.92,msg:'すこし、おおきくなった。'},
+  {at:8,suffix:'',scale:1,msg:'まいにち、ありがとう。'},
+  {at:16,suffix:'・かがやき',scale:1.08,msg:'光がつよくなってきた。'},
+  {at:25,suffix:'・満ち',scale:1.16,crown:true,msg:'静かに、満ちています。'}
+];
+
+/* ---------- 状態 ---------- */
+const STORE_KEY='sora-basic-v1';
+let state={
+  records:{},   // {YYYY-M-D: {am:{s,d}, pm:{s,d}}}
+  med:{},       // {YYYY-M-D: ['hh:mm', ...]}
+  goal:1,
+  draft:{am:{s:125,d:78},pm:{s:122,d:76}},
+  reminders:['08:00'],
+  collected:{}, // {YYYY-M: true}
+  profile:{name:'',avatar:null}
+};
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+function load(){try{const s=localStorage.getItem(STORE_KEY);if(s){const v=JSON.parse(s);Object.assign(state,v);if(!state.profile)state.profile={name:'',avatar:null};}}catch(e){}}
+
+/* ---------- 日付ユーティリティ ---------- */
+const now=()=>new Date();
+function key(d){d=d||now();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function monthKey(d){d=d||now();return d.getFullYear()+'-'+(d.getMonth()+1);}
+function fmtDate(){const d=now();const w=['日','月','火','水','木','金','土'][d.getDay()];return (d.getMonth()+1)+'月'+d.getDate()+'日（'+w+'）';}
+function hhmm(d){d=d||now();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function monthStampCount(){let c=0;const mk=monthKey();for(const k in state.records){const r=state.records[k];const p=k.split('-');if(p[0]+'-'+p[1]===mk&&(r.am||r.pm))c++;}return c;}
+function curMonthChar(){return MONTHLY[now().getMonth()+1];}
+function curGrowth(){const n=monthStampCount();let g=GROWTH[0];for(const x of GROWTH){if(n>=x.at)g=x;}return g;}
+function nextGrowth(){const n=monthStampCount();for(const x of GROWTH){if(n<x.at)return x;}return null;}
+function isStable(s,d){return s>=85&&s<=135&&d>=50&&d<=85;}
+
+/* ---------- 血圧入力 ---------- */
+function step(sess,which,dir){
+  const t=state.draft[sess];
+  if(which==='sys')t.s=Math.min(260,Math.max(60,t.s+dir));
+  else t.d=Math.min(160,Math.max(30,t.d+dir));
+  document.getElementById(sess+(which==='sys'?'SysVal':'DiaVal')).textContent=which==='sys'?t.s:t.d;
+  save();
+}
+function saveBP(sess){
+  const k=key();if(!state.records[k])state.records[k]={};
+  const before=curGrowth();
+  const v={s:state.draft[sess].s,d:state.draft[sess].d};
+  state.records[k][sess]=v;
+  const after=curGrowth();
+  if(after.at===25&&before.at<25)state.collected[monthKey()]=true;
+  save();renderHome();renderStamps();renderSpirit(true);
+  const both=state.records[k].am&&state.records[k].pm;
+  if(after.suffix!==before.suffix)celebrate('✨',curMonthChar().name+'が そだちました');
+  else if(both)celebrate('🌙','今日のふたつ、そろいました');
+  else if(isStable(v.s,v.d))celebrate('🍃','おだやかな数値ですね');
+  else toast('記録しました');
+}
+
+/* ---------- 服薬 ---------- */
+function todayMed(){const k=key();if(!state.med[k])state.med[k]=[];return state.med[k];}
+function takeMed(){
+  const arr=todayMed();
+  if(arr.length>=state.goal){toast('今日のぶんは そろっています😊');return;}
+  arr.push(hhmm());save();renderMed();renderStamps();renderSpirit(true);
+  if(arr.length>=state.goal)celebrate('💫','今日のおくすり、ぜんぶ飲めました');
+  else celebrate('💊','よくできました（'+arr.length+'/'+state.goal+'）');
+}
+function removeMed(i){const arr=todayMed();arr.splice(i,1);save();renderMed();renderStamps();renderSpirit(false);}
+function changeGoal(d){state.goal=Math.min(5,Math.max(1,state.goal+d));save();renderMed();renderStamps();}
+function renderMed(){
+  const arr=todayMed();const b=document.getElementById('medBtn');
+  document.getElementById('doseCount').textContent=arr.length+' / '+state.goal;
+  document.getElementById('goalVal').textContent=state.goal+'回';
+  if(arr.length>=state.goal){b.classList.add('full');b.textContent='✅ 今日はぜんぶ飲みました';}
+  else{b.classList.remove('full');b.textContent='おくすりを飲んだ';}
+  const log=document.getElementById('medLog');log.innerHTML='';
+  arr.forEach((t,i)=>{const row=document.createElement('div');row.className='row';row.innerHTML='<span>💊 '+(i+1)+'回目　'+t+'</span><button onclick="removeMed('+i+')">×</button>';log.appendChild(row);});
+}
+function renderRem(){
+  const list=document.getElementById('remList');list.innerHTML='';
+  state.reminders.forEach((t,i)=>{
+    const item=document.createElement('div');item.className='rem-item';
+    item.innerHTML='<span>⏰</span><input type="time" value="'+t+'" onchange="updateRem('+i+',this.value)"><button class="del" onclick="removeRem('+i+')">×</button>';
+    list.appendChild(item);
+  });
+}
+function addRemind(){state.reminders.push('12:00');save();renderRem();}
+function updateRem(i,v){state.reminders[i]=v;save();}
+function removeRem(i){state.reminders.splice(i,1);save();renderRem();}
+function checkReminder(){
+  const arr=todayMed();if(arr.length>=state.goal)return;
+  const t=hhmm();
+  if(state.reminders.includes(t)){toast('⏰ おくすりの じかんです');try{navigator.vibrate&&navigator.vibrate(400);}catch(e){}}
+}
+
+/* ---------- 精霊描画 ---------- */
+function renderSpirit(react){
+  const m=curMonthChar();const g=curGrowth();
+  document.getElementById('seasonTag').textContent=(now().getMonth()+1)+'月　'+m.name;
+  document.getElementById('acc').textContent=g.crown?'👑':m.acc;
+  document.getElementById('stageName').textContent=m.name+g.suffix;
+  document.getElementById('spiritMsg').textContent=g.msg;
+  const puka=document.getElementById('puka');
+  puka.querySelector('.body').style.transform='scale('+g.scale+')';
+  const k=key();const r=state.records[k]||{};const last=r.pm||r.am;
+  const mouth=puka.querySelector('.mouth');
+  if(last&&isStable(last.s,last.d)){mouth.style.width='22px';mouth.style.height='12px';}
+  else{mouth.style.width='16px';mouth.style.height='9px';}
+  if(react){puka.classList.remove('react');void puka.offsetWidth;puka.classList.add('react');}
+  const idx=GROWTH.indexOf(g);document.getElementById('lvBadge').textContent='そだち '+(idx+1);
+  const nx=nextGrowth();const n=monthStampCount();
+  if(nx){const span=nx.at-g.at,got=n-g.at;document.getElementById('barFill').style.width=Math.min(100,got/span*100)+'%';document.getElementById('lvCount').textContent=got+'/'+span;}
+  else{document.getElementById('barFill').style.width='100%';document.getElementById('lvCount').textContent='満';}
+}
+
+function renderHome(){
+  const k=key();const r=state.records[k]||{};
+  ['am','pm'].forEach(se=>{
+    const done=r[se];
+    const btn=document.getElementById(se+'Save');
+    const tag=document.getElementById(se+'Done');
+    if(done){btn.classList.add('saved');btn.textContent=(se==='am'?'朝':'夜')+'は記録ずみ ✅';tag.classList.remove('hidden');tag.textContent='✓ '+done.s+'/'+done.d;}
+    else{btn.classList.remove('saved');btn.textContent=(se==='am'?'朝':'夜')+'を記録する';tag.classList.add('hidden');}
+  });
+  document.getElementById('amSysVal').textContent=state.draft.am.s;
+  document.getElementById('amDiaVal').textContent=state.draft.am.d;
+  document.getElementById('pmSysVal').textContent=state.draft.pm.s;
+  document.getElementById('pmDiaVal').textContent=state.draft.pm.d;
+  renderMed();renderRem();
+}
+
+/* ---------- スタンプ ---------- */
+function doseClass(taken,goal){
+  if(taken<=0)return '';
+  const ratio=taken/goal;
+  if(taken>=goal)return 'sd3';
+  if(ratio>=0.5)return 'sd2';
+  return 'sd1';
+}
+function renderStamps(){
+  const wrap=document.getElementById('stamps');wrap.innerHTML='';
+  const d=now();const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();const goal=state.goal;
+  for(let i=1;i<=dim;i++){
+    const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+i;
+    const taken=(state.med[k]||[]).length;
+    const cls=doseClass(taken,goal);
+    const el=document.createElement('div');el.className='stamp-day'+(cls?' '+cls+' lit':'');
+    el.innerHTML=(cls?'<span style="font-size:15px">🌟</span>':i)+(taken>0?'<span class="cnt">'+taken+'</span>':'');
+    wrap.appendChild(el);
+  }
+  const lg=document.getElementById('stampLegend');
+  let html='';
+  if(goal===1){html='<span><i class="dot" style="background:rgba(191,227,255,.2);border-color:var(--spirit)"></i>飲めた日</span>';}
+  else{html='<span><i class="dot" style="background:rgba(245,217,138,.2);border-color:var(--gold)"></i>1回</span>'+
+    '<span><i class="dot" style="background:rgba(255,176,120,.2);border-color:#ffb078"></i>半分くらい</span>'+
+    '<span><i class="dot" style="background:rgba(191,227,255,.2);border-color:var(--spirit)"></i>'+goal+'回そろった</span>';}
+  lg.innerHTML=html;
+  let s=0;let cur=new Date();
+  while(true){
+    const k=key(cur);
+    const has=(state.med[k]&&state.med[k].length)||(state.records[k]&&(state.records[k].am||state.records[k].pm));
+    if(has){s++;cur.setDate(cur.getDate()-1);}else break;
+  }
+  document.getElementById('streak').textContent='れんぞく '+s+'日';
+}
+
+/* ---------- うつろい（チャート） ---------- */
+let range=7;
+function setRange(n){range=n;document.querySelectorAll('.range-tabs button').forEach(b=>b.classList.remove('active'));document.getElementById('r'+n).classList.add('active');renderChart();}
+function collectSeries(){
+  const arr=[];const d=now();
+  for(let i=range-1;i>=0;i--){
+    const dd=new Date(d);dd.setDate(d.getDate()-i);
+    const k=key(dd);const r=state.records[k];
+    let s=null,di=null;
+    if(r){
+      const xs=[],xd=[];
+      if(r.am){xs.push(r.am.s);xd.push(r.am.d);}
+      if(r.pm){xs.push(r.pm.s);xd.push(r.pm.d);}
+      if(xs.length){s=xs.reduce((a,b)=>a+b,0)/xs.length;di=xd.reduce((a,b)=>a+b,0)/xd.length;}
+    }
+    arr.push({label:(dd.getMonth()+1)+'/'+dd.getDate(),s,d:di});
+  }
+  return arr;
+}
+function renderChart(){
+  const data=collectSeries();const have=data.filter(x=>x.s!=null);
+  const cv=document.getElementById('chart');const empty=document.getElementById('chartEmpty');
+  if(have.length===0){cv.classList.add('hidden');empty.classList.remove('hidden');
+    document.getElementById('avgSys').textContent='―';document.getElementById('avgDia').textContent='―';return;}
+  cv.classList.remove('hidden');empty.classList.add('hidden');
+  const aS=Math.round(have.reduce((a,b)=>a+b.s,0)/have.length);
+  const aD=Math.round(have.reduce((a,b)=>a+b.d,0)/have.length);
+  document.getElementById('avgSys').innerHTML=aS+'<small>mmHg</small>';
+  document.getElementById('avgDia').innerHTML=aD+'<small>mmHg</small>';
+  const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  const padL=36,padR=12,padT=14,padB=26,minV=40,maxV=180;
+  const x=i=>padL+(W-padL-padR)*(data.length<=1?0.5:i/(data.length-1));
+  const y=v=>padT+(H-padT-padB)*(1-(v-minV)/(maxV-minV));
+  ctx.strokeStyle='rgba(255,255,255,.10)';ctx.lineWidth=1;ctx.font='11px sans-serif';ctx.fillStyle='rgba(255,255,255,.4)';
+  [60,90,120,150,180].forEach(v=>{ctx.beginPath();ctx.moveTo(padL,y(v));ctx.lineTo(W-padR,y(v));ctx.stroke();ctx.fillText(v,4,y(v)+4);});
+  function line(field,color){
+    ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();let st=false;
+    data.forEach((p,i)=>{if(p[field]==null)return;const px=x(i),py=y(p[field]);if(!st){ctx.moveTo(px,py);st=true;}else ctx.lineTo(px,py);});
+    ctx.stroke();ctx.fillStyle=color;
+    data.forEach((p,i)=>{if(p[field]==null)return;ctx.beginPath();ctx.arc(x(i),y(p[field]),3.5,0,7);ctx.fill();});
+  }
+  line('s','#e08a8a');line('d','#bfe3ff');
+  ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='10px sans-serif';ctx.textAlign='center';
+  const sl=Math.ceil(data.length/6);
+  data.forEach((p,i)=>{if(i%sl===0||i===data.length-1)ctx.fillText(p.label,x(i),H-8);});
+  ctx.textAlign='left';
+}
+
+/* ---------- 図鑑 ---------- */
+function renderZukan(){
+  const grid=document.getElementById('zukanGrid');grid.innerHTML='';
+  const yr=now().getFullYear();const curM=now().getMonth()+1;
+  for(let m=1;m<=12;m++){
+    const c=MONTHLY[m];const mk=yr+'-'+m;const got=state.collected[mk];const isCur=m===curM;
+    const cell=document.createElement('div');cell.className='z-cell'+(got?' got':'');
+    const reveal=got||isCur;
+    cell.innerHTML='<div class="z-emoji '+(reveal?'':'locked')+'">'+(reveal?c.z:'❔')+'</div><div class="z-name">'+(reveal?c.name:'？？？')+'</div><div class="z-month">'+m+'月'+(got?' ✦':(isCur?' 育成中':''))+'</div>';
+    grid.appendChild(cell);
+  }
+}
+
+/* ---------- そくてい（呼吸＋BGM 実ファイル再生） ---------- */
+const TRACKS=[
+  {id:'morning',ic:'🌅',name:'Morning Light',desc:'朝の光、やさしい目覚め',theme:'t-forest',src:'morning-light.mp3'},
+  {id:'mossy',  ic:'🌿',name:'Mossy Path',  desc:'苔むす道と、しっとりした空気',theme:'t-forest',src:'mossy-path.mp3'},
+  {id:'breath', ic:'🌙',name:'First Breath',desc:'ふかい呼吸、静かな夜空',theme:'t-night',src:'first-breath.mp3'}
+];
+let current='breath';
+let audioEl=null;       // HTMLAudioElement
+let volume=0.55;
+let sessionTimer=null,running=false;
+let fadeTimer=null;
+
+function renderTracks(){
+  const wrap=document.getElementById('tracks');wrap.innerHTML='';
+  TRACKS.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='track'+(current===t.id?' active':'');
+    el.onclick=()=>selectTrack(t.id);
+    el.innerHTML='<div class="ic">'+t.ic+'</div>'+
+      '<div class="nm"><b>'+t.name+'</b><small>'+t.desc+'</small></div>'+
+      '<div class="badge free">無料</div>'+
+      '<div class="eq"><i></i><i></i><i></i><i></i></div>';
+    wrap.appendChild(el);
+  });
+  refreshPlaying();
+}
+function selectTrack(id){
+  current=id;
+  document.body.className=TRACKS.find(t=>t.id===id).theme;
+  if(running){stopAudio();startAudio();}
+  renderTracks();
+}
+function setVol(v){
+  volume=v/100;
+  if(audioEl)audioEl.volume = Math.min(1, volume);
+}
+function startAudio(){
+  const tr=TRACKS.find(t=>t.id===current);
+  if(!tr)return;
+  try{
+    audioEl = new Audio(tr.src);
+    audioEl.loop = true;
+    audioEl.volume = 0;
+    const p = audioEl.play();
+    if(p && p.catch){
+      p.catch(err=>{
+        console.warn('audio play failed', err);
+        toast('音声ファイル（'+tr.src+'）が読み込めませんでした');
+      });
+    }
+    // fade in
+    clearInterval(fadeTimer);
+    let v=0; const tgt=Math.min(1, volume);
+    fadeTimer=setInterval(()=>{
+      v += tgt/24;
+      if(v>=tgt){v=tgt;clearInterval(fadeTimer);}
+      if(audioEl){try{audioEl.volume=v;}catch(e){}}
+    },50);
+  }catch(e){console.warn(e);}
+  refreshPlaying();
+}
+function stopAudio(){
+  if(!audioEl)return;
+  const a=audioEl;audioEl=null;
+  clearInterval(fadeTimer);
+  let v=a.volume; const step=Math.max(.02, v/20);
+  fadeTimer=setInterval(()=>{
+    v -= step;
+    if(v<=0){v=0;clearInterval(fadeTimer);try{a.pause();a.src='';}catch(e){}}
+    try{a.volume=Math.max(0,v);}catch(e){clearInterval(fadeTimer);}
+  },40);
+  refreshPlaying();
+}
+function refreshPlaying(){
+  document.querySelectorAll('#tracks .track').forEach((el,i)=>{el.classList.toggle('playing',running&&TRACKS[i].id===current);});
+}
+const PHASES=[{t:'すって',sec:4,scale:1.25},{t:'とめて',sec:2,scale:1.25},{t:'はいて',sec:6,scale:0.8},{t:'とめて',sec:1,scale:0.8}];
+let pi=0,remain=0,elapsed=0;
+function toggleSession(){if(running){endSession(true);return;}startSession();}
+function startSession(){
+  running=true;
+  document.getElementById('startBtn').textContent='■ おわる';
+  document.getElementById('startBtn').classList.add('stop');
+  document.getElementById('bSub').textContent='ガイドに合わせて、ゆっくり呼吸して';
+  startAudio();
+  pi=0;remain=PHASES[0].sec;elapsed=0;applyPhase();
+  sessionTimer=setInterval(tickBreath,1000);
+}
+function applyPhase(){
+  const p=PHASES[pi];
+  document.getElementById('phase').textContent=p.t;
+  document.getElementById('bCount').textContent=remain;
+  const glow=document.getElementById('glow');const puka=document.getElementById('puka2');
+  glow.style.transitionDuration=p.sec+'s';puka.style.transitionDuration=p.sec+'s';
+  glow.style.transform='scale('+(p.scale*1.4)+')';glow.style.opacity=p.scale>1?'.9':'.45';
+  puka.style.transform='translate(-50%,-50%) scale('+p.scale+')';
+  const closing=p.t==='はいて';
+  document.getElementById('bEyeL').classList.toggle('closed',closing);
+  document.getElementById('bEyeR').classList.toggle('closed',closing);
+}
+function tickBreath(){
+  remain--;elapsed++;
+  if(remain<=0){pi=(pi+1)%PHASES.length;remain=PHASES[pi].sec;applyPhase();}
+  else document.getElementById('bCount').textContent=remain;
+  // 自動終了はしない：ユーザーが「おわる」を押すまで呼吸ガイドとBGMが続きます
+}
+function endSession(toResult){
+  running=false;clearInterval(sessionTimer);
+  document.getElementById('startBtn').textContent='▶ 測定をはじめる';
+  document.getElementById('startBtn').classList.remove('stop');
+  document.getElementById('phase').innerHTML='ふか呼吸して<br>はかりましょう';
+  document.getElementById('bCount').textContent='';
+  document.getElementById('bSub').textContent='スタートを押すと、呼吸ガイドと音楽がはじまります';
+  document.getElementById('glow').style.transform='scale(1)';
+  const p2=document.getElementById('puka2');p2.style.transform='translate(-50%,-50%) scale(1)';
+  document.getElementById('bEyeL').classList.remove('closed');
+  document.getElementById('bEyeR').classList.remove('closed');
+  stopAudio();
+  if(toResult){
+    const am=now().getHours()<15;
+    setRSession(am?'am':'pm');
+    rv.sys=state.draft[am?'am':'pm'].s;
+    rv.dia=state.draft[am?'am':'pm'].d;
+    document.getElementById('rSys').textContent=rv.sys;
+    document.getElementById('rDia').textContent=rv.dia;
+    document.getElementById('result').classList.add('show');
+  }
+}
+/* result modal */
+let rv={sys:125,dia:78,session:'am'};
+function setRSession(s){rv.session=s;document.getElementById('segAm').classList.toggle('on',s==='am');document.getElementById('segPm').classList.toggle('on',s==='pm');}
+function rStep(w,d){if(w==='sys')rv.sys=Math.min(260,Math.max(60,rv.sys+d));else rv.dia=Math.min(160,Math.max(30,rv.dia+d));document.getElementById('r'+(w==='sys'?'Sys':'Dia')).textContent=w==='sys'?rv.sys:rv.dia;}
+function finishResult(){
+  document.getElementById('result').classList.remove('show');
+  state.draft[rv.session].s=rv.sys;state.draft[rv.session].d=rv.dia;
+  saveBP(rv.session);
+  switchTab('home');
+}
+
+/* ---------- もっと サブページ ---------- */
+const SUB_IDS=['profile','ketsu','about'];
+function openSub(id){
+  const el=document.getElementById('sub'+id[0].toUpperCase()+id.slice(1));
+  if(!el)return;
+  if(id==='profile')renderProfile();
+  el.classList.add('open');
+}
+function closeSub(id){
+  const el=document.getElementById('sub'+id[0].toUpperCase()+id.slice(1));
+  if(el)el.classList.remove('open');
+}
+function renderProfile(){
+  document.getElementById('nameInput').value=state.profile.name||'';
+  const av=document.getElementById('avaBig');
+  if(state.profile.avatar){av.innerHTML='<img src="'+state.profile.avatar+'"><div class="cam">📷 写真をかえる</div>';}
+  else{av.innerHTML='<span id="avaEmoji">👵</span><div class="cam">📷 写真をえらぶ</div>';}
+}
+function pickAvatar(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{state.profile.avatar=ev.target.result;save();renderProfile();toast('写真を読み込みました');};
+  r.readAsDataURL(f);
+}
+function saveProfile(){
+  state.profile.name=document.getElementById('nameInput').value.trim();
+  save();toast('プロフィールを保存しました 🌸');
+}
+
+/* ---------- タブ切り替え ---------- */
+const VIEWS=['Home','Sokutei','Chart','Zukan','Motto'];
+function switchTab(t){
+  VIEWS.forEach(v=>document.getElementById('view'+v).classList.add('hidden'));
+  VIEWS.forEach(v=>document.getElementById('tab'+v).classList.remove('active'));
+  const cap=t.charAt(0).toUpperCase()+t.slice(1);
+  document.getElementById('view'+cap).classList.remove('hidden');
+  document.getElementById('tab'+cap).classList.add('active');
+  if(t==='chart')renderChart();
+  if(t==='zukan')renderZukan();
+  if(t==='sokutei')renderTracks();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goSokutei(){switchTab('sokutei');}
+
+/* ---------- toast / 祝福 ---------- */
+function toast(msg){const t=document.getElementById('toast');t.innerText=msg;t.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>t.classList.remove('show'),2600);}
+function celebrate(emoji,word){
+  const c=document.getElementById('cele');
+  document.getElementById('celeBurst').textContent=emoji;
+  document.getElementById('celeWord').textContent=word;
+  c.classList.add('show');
+  const b=document.getElementById('celeBurst');b.style.animation='none';void b.offsetWidth;b.style.animation='';
+  for(let i=0;i<6;i++){
+    const sp=document.createElement('div');sp.className='spark';sp.textContent=['✦','✧','·','✨'][i%4];
+    sp.style.left=(40+Math.random()*20)+'%';sp.style.top=(48+Math.random()*8)+'%';sp.style.animationDelay=(i*0.08)+'s';
+    c.appendChild(sp);setTimeout(()=>sp.remove(),1400);
+  }
+  try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
+  clearTimeout(window.__ct);window.__ct=setTimeout(()=>c.classList.remove('show'),1600);
+}
+
+function resetAll(){
+  if(!confirm('全データをリセットしますか？'))return;
+  state={records:{},med:{},goal:1,draft:{am:{s:125,d:78},pm:{s:122,d:76}},reminders:['08:00'],collected:{},profile:{name:'',avatar:null}};
+  save();initRender();toast('リセットしました');
+}
+function initRender(){document.getElementById('today').textContent=fmtDate();renderHome();renderStamps();renderSpirit(false);}
+
+/* ---------- 起動 ---------- */
+load();initRender();
+setInterval(checkReminder,30000);
+</script>
+</body>
+</html>
